@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'calculator_controller.dart';
 import 'converter_screen.dart';
+import 'history_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const MyApp());
@@ -33,6 +35,13 @@ class _CalculatorPageState extends State<CalculatorPage> {
   double _num2 = 0;
   String _operator = '';
 
+  Future<void> saveToHistory(String entry) async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> history = prefs.getStringList('history') ?? [];
+    history.add(entry);
+    await prefs.setStringList('history', history);
+  }
+
   void _onButtonPressed(String value) {
     setState(() {
       if (value == 'C') {
@@ -47,6 +56,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
       } else if (value == '=') {
         _num2 = double.tryParse(_display) ?? 0;
         double result = _controller.calculate(_num1, _num2, _operator);
+
+        String calculation = "$_num1 $_operator $_num2 = $result";
+        String time = DateTime.now().toString();
+        saveToHistory("$calculation\n$time");
+
         _display = result.toString();
       } else {
         _display += value;
@@ -85,6 +99,15 @@ class _CalculatorPageState extends State<CalculatorPage> {
               );
             },
             child: const Text("KM → Mile"),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const HistoryScreen()),
+              );
+            },
+            child: const Text("History"),
           ),
           Expanded(
             child: Container(
