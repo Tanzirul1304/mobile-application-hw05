@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'calculator_controller.dart';
+import 'converter_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -76,6 +77,15 @@ class _CalculatorPageState extends State<CalculatorPage> {
       ),
       body: Column(
         children: [
+          ElevatedButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ConverterScreen()),
+              );
+            },
+            child: const Text("KM → Mile"),
+          ),
           Expanded(
             child: Container(
               alignment: Alignment.bottomRight,
